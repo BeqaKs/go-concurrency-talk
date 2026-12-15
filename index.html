@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Concurrency in Go</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="progress" aria-hidden="true"><div class="progress__bar" id="progressBar"></div></div>
+
+  <main class="deck" id="deck" tabindex="0">
+    <!-- 1. Title -->
+    <section class="slide is-active" data-slide="0">
+      <div class="slide__bg title-bg"></div>
+      <div class="title-stage">
+        <div class="orbit" aria-hidden="true">
+          <span class="orbit__dot"></span><span class="orbit__dot"></span>
+          <span class="orbit__dot"></span><span class="orbit__dot"></span>
+          <span class="orbit__dot"></span><span class="orbit__dot"></span>
+        </div>
+        <p class="eyebrow">Operating Systems</p>
+        <h1 class="title-hero">Concurrency<br />in <span class="accent">Go</span></h1>
+        <p class="byline">Beqa Ksovreli · Operating Systems · Caucasus University</p>
+      </div>
+    </section>
+
+    <!-- 2. Concurrency vs Parallelism -->
+    <section class="slide" data-slide="1">
+      <div class="slide__layout">
+        <div class="slide__copy">
+          <p class="eyebrow">Mental model</p>
+          <h2>Concurrency ≠ Parallelism</h2>
+          <ul class="bullets">
+            <li><strong>Concurrency</strong> — structure: many tasks in progress</li>
+            <li><strong>Parallelism</strong> — execution: tasks run at the same time</li>
+          </ul>
+          <pre class="code"><code><span class="kw">go</span> taskA()
+<span class="kw">go</span> taskB()
+<span class="cmt">// may interleave on 1 core</span>
+<span class="cmt">// or run together on N cores</span></code></pre>
+        </div>
+        <div class="slide__viz">
+          <div class="cvp" id="cvpDemo">
+            <div class="cvp__panel">
+              <h3>1 core · concurrent</h3>
+              <div class="cvp__core" id="cvpSingle">
+                <div class="cvp__lane"><span class="cvp__chip a">A</span></div>
+              </div>
+            </div>
+            <div class="cvp__panel">
+              <h3>2 cores · parallel</h3>
+              <div class="cvp__cores" id="cvpMulti">
+                <div class="cvp__core"><div class="cvp__lane"><span class="cvp__chip a">A</span></div></div>
+                <div class="cvp__core"><div class="cvp__lane"><span class="cvp__chip b">B</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Goroutines / Scheduler -->
+    <section class="slide" data-slide="2">
+      <div class="slide__layout">
+        <div class="slide__copy">
+          <p class="eyebrow">Runtime</p>
+          <h2>Goroutines &amp; M:N</h2>
+          <ul class="bullets">
+            <li>Stacks start ~<strong>2–8 KB</strong> (grow as needed)</li>
+            <li>OS threads are <strong>MB</strong>-scale</li>
+            <li><strong>G</strong>oroutine · <strong>M</strong>achine · <strong>P</strong>rocessor</li>
+          </ul>
+          <pre class="code"><code><span class="kw">for</span> i := <span class="num">0</span>; i &lt; <span class="num">10000</span>; i++ {
+  <span class="kw">go</span> work(i)
+}</code></pre>
+          <div class="demo-bar">
+            <button type="button" class="btn" data-action="sched-spawn">Spawn Gs</button>
+            <button type="button" class="btn btn--ghost" data-action="sched-reset">Reset</button>
+          </div>
+        </div>
+        <div class="slide__viz">
+          <canvas id="schedCanvas" width="640" height="480" aria-label="M:N scheduler animation"></canvas>
+          <p class="viz-caption">P run queues · M threads · work stealing</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Channels -->
+    <section class="slide" data-slide="3">
+      <div class="slide__layout">
+        <div class="slide__copy">
+          <p class="eyebrow">Communication</p>
+          <h2>Channels</h2>
+          <ul class="bullets">
+            <li><strong>Unbuffered</strong> — handoff; both ready</li>
+            <li><strong>Buffered</strong> — pipe of capacity N</li>
+          </ul>
+          <pre class="code"><code>ch := <span class="fn">make</span>(<span class="kw">chan</span> <span class="typ">int</span>)      <span class="cmt">// unbuffered</span>
+buf := <span class="fn">make</span>(<span class="kw">chan</span> <span class="typ">int</span>, <span class="num">3</span>) <span class="cmt">// buffered</span>
+ch &lt;- <span class="num">42</span>
+v := &lt;-ch</code></pre>
+          <div class="demo-bar">
+            <button type="button" class="btn" data-action="ch-send">Send</button>
+            <button type="button" class="btn" data-action="ch-recv">Receive</button>
+            <button type="button" class="btn btn--ghost" data-action="ch-reset">Reset</button>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="chBuffered" />
+            <span>Buffered (cap 3)</span>
+          </label>
+        </div>
+        <div class="slide__viz">
+          <div class="channel-viz" id="channelViz">
+            <div class="worker worker--send" id="chSender">
+              <span class="worker__label">sender</span>
+              <div class="worker__body"></div>
+              <span class="worker__state" id="chSendState">ready</span>
+            </div>
+            <div class="pipe" id="chPipe">
+              <div class="pipe__slots" id="chSlots"></div>
+              <div class="pipe__label" id="chPipeLabel">unbuffered</div>
+            </div>
+            <div class="worker worker--recv" id="chReceiver">
+              <span class="worker__label">receiver</span>
+              <div class="worker__body"></div>
+              <span class="worker__state" id="chRecvState">ready</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. select -->
+    <section class="slide" data-slide="4">
+      <div class="slide__layout">
+        <div class="slide__copy">
+          <p class="eyebrow">Multiplexing</p>
+          <h2>select</h2>
+          <ul class="bullets">
+            <li>Wait on several channel ops</li>
+            <li><code>time.After</code> for a timeout</li>
+          </ul>
+          <pre class="code"><code><span class="kw">select</span> {
+<span class="kw">case</span> v := &lt;-a:
+  <span class="fn">use</span>(v)
+<span class="kw">case</span> v := &lt;-b:
+  <span class="fn">use</span>(v)
+<span class="kw">case</span> &lt;-<span class="fn">time</span>.After(<span class="num">500</span> * time.Millisecond):
+  <span class="fn">log</span>.Println(<span class="str">"timeout"</span>)
+}</code></pre>
+          <div class="demo-bar">
+            <button type="button" class="btn" data-action="sel-a">Fire A</button>
+            <button type="button" class="btn" data-action="sel-b">Fire B</button>
+            <button type="button" class="btn btn--ghost" data-action="sel-reset">Reset</button>
+          </div>
+        </div>
+        <div class="slide__viz">
+          <div class="select-viz" id="selectViz">
+            <div class="select-g" id="selectG">
+              <span>waiting…</span>
+              <div class="select-pulse"></div>
+            </div>
+            <div class="select-channels">
+              <div class="sel-ch" id="selA"><span>chan A</span></div>
+              <div class="sel-ch" id="selB"><span>chan B</span></div>
+              <div class="sel-ch sel-ch--timeout" id="selT"><span>timeout</span><div class="sel-timer" id="selTimer"></div></div>
+            </div>
+            <p class="viz-status" id="selStatus">Listening on A, B, and timeout…</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. WaitGroup & Mutex -->
+    <section class="slide" data-slide="5">
+      <div class="slide__layout">
+        <div class="slide__copy">
+          <p class="eyebrow">sync package</p>
+          <h2>WaitGroup &amp; Mutex</h2>
+          <pre class="code"><code><span class="kw">var</span> wg sync.WaitGroup
+<span class="kw">var</span> mu sync.Mutex
+<span class="kw">var</span> n <span class="typ">int</span>
+
+<span class="kw">for</span> i := <span class="num">0</span>; i &lt; <span class="num">5</span>; i++ {
+  wg.Add(<span class="num">1</span>)
+  <span class="kw">go</span> <span class="kw">func</span>() {
+    <span class="kw">defer</span> wg.Done()
+    mu.Lock()
+    n++
+    mu.Unlock()
+  }()
+}
+wg.Wait()</code></pre>
+          <div class="demo-bar">
+            <button type="button" class="btn" data-action="sync-run">Run</button>
+            <button type="button" class="btn btn--ghost" data-action="sync-reset">Reset</button>
+          </div>
+        </div>
+        <div class="slide__viz">
+          <div class="sync-viz" id="syncViz">
+            <div class="sync-counter">
+              <span class="sync-counter__label">shared n</span>
+              <span class="sync-counter__val" id="syncN">0</span>
+            </div>
+            <div class="sync-lock" id="syncLock">
+              <span id="syncLockLabel">unlocked</span>
+            </div>
+            <div class="sync-workers" id="syncWorkers"></div>
+            <div class="sync-wg">
+              <span>WaitGroup</span>
+              <div class="sync-wg__bar"><div class="sync-wg__fill" id="syncWgFill"></div></div>
+              <span id="syncWgText">0 / 5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Race -->
+    <section class="slide" data-slide="6">
+      <div class="slide__layout">
+        <div class="slide__copy">
+          <p class="eyebrow">Correctness</p>
+          <h2>Race condition</h2>
+          <pre class="code"><code><span class="cmt">// without mu.Lock — lost updates</span>
+<span class="kw">for</span> i := <span class="num">0</span>; i &lt; <span class="num">1000</span>; i++ {
+  <span class="kw">go</span> <span class="kw">func</span>() { counter++ }()
+}</code></pre>
+          <pre class="code code--cmd"><code>$ go run -race ./main.go</code></pre>
+          <label class="toggle">
+            <input type="checkbox" id="raceMutex" />
+            <span>Use Mutex</span>
+          </label>
+          <div class="demo-bar">
+            <button type="button" class="btn" data-action="race-run">Run race</button>
+            <button type="button" class="btn btn--ghost" data-action="race-reset">Reset</button>
+          </div>
+        </div>
+        <div class="slide__viz">
+          <div class="race-viz">
+            <div class="race-meter">
+              <span class="race-meter__expect">expect 1000</span>
+              <span class="race-meter__val" id="raceVal">0</span>
+              <span class="race-meter__tag" id="raceTag">—</span>
+            </div>
+            <pre class="race-warn" id="raceWarn" hidden><code>==================
+WARNING: DATA RACE
+Write at 0x00c0000140a8 by goroutine 7:
+  main.main.func1()
+      /demo/main.go:12 +0x44
+Previous write at 0x00c0000140a8 by goroutine 5:
+  main.main.func1()
+      /demo/main.go:12 +0x44
+==================</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Deadlock -->
+    <section class="slide" data-slide="7">
+      <div class="slide__layout">
+        <div class="slide__copy">
+          <p class="eyebrow">Liveness</p>
+          <h2>Deadlock</h2>
+          <ul class="bullets">
+            <li>Each waits on the other</li>
+            <li>Or: send on unbuffered, nobody receives</li>
+          </ul>
+          <pre class="code"><code>a, b := <span class="fn">make</span>(<span class="kw">chan</span> <span class="typ">int</span>), <span class="fn">make</span>(<span class="kw">chan</span> <span class="typ">int</span>)
+<span class="kw">go</span> <span class="kw">func</span>() { a &lt;- <span class="num">1</span>; &lt;-b }()
+<span class="kw">go</span> <span class="kw">func</span>() { b &lt;- <span class="num">1</span>; &lt;-a }()
+<span class="cmt">// both blocked forever</span></code></pre>
+          <div class="demo-bar">
+            <button type="button" class="btn" data-action="dl-run">Trigger</button>
+            <button type="button" class="btn btn--ghost" data-action="dl-reset">Reset</button>
+          </div>
+        </div>
+        <div class="slide__viz">
+          <div class="deadlock-viz" id="deadlockViz">
+            <div class="dl-g" id="dlG1">
+              <span>G1</span>
+              <div class="dl-arrow" id="dlA1"></div>
+            </div>
+            <div class="dl-chans">
+              <span class="dl-ch" id="dlChA">chan a</span>
+              <span class="dl-ch" id="dlChB">chan b</span>
+            </div>
+            <div class="dl-g" id="dlG2">
+              <span>G2</span>
+              <div class="dl-arrow" id="dlA2"></div>
+            </div>
+            <pre class="dl-fatal" id="dlFatal" hidden><code>fatal error: all goroutines are asleep - deadlock!</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Worker pool -->
+    <section class="slide" data-slide="8">
+      <div class="slide__layout">
+        <div class="slide__copy">
+          <p class="eyebrow">Pattern</p>
+          <h2>Worker pool</h2>
+          <pre class="code"><code>jobs := <span class="fn">make</span>(<span class="kw">chan</span> <span class="typ">int</span>, <span class="num">64</span>)
+results := <span class="fn">make</span>(<span class="kw">chan</span> <span class="typ">int</span>, <span class="num">64</span>)
+
+<span class="kw">for</span> w := <span class="num">0</span>; w &lt; workers; w++ {
+  <span class="kw">go</span> <span class="kw">func</span>() {
+    <span class="kw">for</span> j := <span class="kw">range</span> jobs {
+      results &lt;- <span class="fn">do</span>(j)
+    }
+  }()
+}</code></pre>
+          <div class="demo-bar">
+            <button type="button" class="btn" data-action="wp-job">+ Job</button>
+            <button type="button" class="btn" data-action="wp-burst">+5 Jobs</button>
+            <button type="button" class="btn btn--ghost" data-action="wp-reset">Reset</button>
+          </div>
+          <div class="slider-row">
+            <label for="wpWorkers">Workers: <span id="wpWorkerLabel">3</span></label>
+            <input type="range" id="wpWorkers" min="1" max="6" value="3" />
+          </div>
+        </div>
+        <div class="slide__viz">
+          <div class="pool-viz" id="poolViz">
+            <div class="pool-col">
+              <h3>jobs</h3>
+              <div class="pool-queue" id="wpJobs"></div>
+            </div>
+            <div class="pool-workers" id="wpWorkerRow"></div>
+            <div class="pool-col">
+              <h3>results</h3>
+              <div class="pool-queue" id="wpResults"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Closing -->
+    <section class="slide" data-slide="9">
+      <div class="slide__bg close-bg"></div>
+      <div class="close-stage">
+        <blockquote class="quote">
+          Don’t communicate by sharing memory;<br />
+          <span class="accent">share memory by communicating.</span>
+        </blockquote>
+        <ul class="close-points">
+          <li>Channels encode the handshake OS locks leave implicit</li>
+          <li>Goroutines scale past raw threads without drowning the kernel</li>
+          <li>Same ideas as monitors &amp; message passing — with a small syntax</li>
+        </ul>
+        <h2 class="thanks">Thanks / Questions?</h2>
+      </div>
+    </section>
+  </main>
+
+  <nav class="chrome" aria-label="Slide navigation">
+    <button type="button" class="nav-btn" id="prevBtn" aria-label="Previous slide">‹</button>
+    <div class="counter"><span id="slideNum">1</span> / <span id="slideTotal">10</span></div>
+    <button type="button" class="nav-btn" id="nextBtn" aria-label="Next slide">›</button>
+  </nav>
+
+  <p class="hint" id="hint">← → · Space · F fullscreen</p>
+
+  <script src="app.js"></script>
+</body>
+</html>
