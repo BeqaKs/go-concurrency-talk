@@ -315,6 +315,25 @@ body {
   font-size: clamp(1rem, 1.6vw, 1.25rem);
 }
 
+.lecturer {
+  margin: 0.85rem 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--ink);
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.lecturer__label {
+  color: var(--accent);
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
 .orbit {
   position: absolute;
   width: min(420px, 55vw);
