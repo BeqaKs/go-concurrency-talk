@@ -176,7 +176,7 @@
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = "#8b9bb8";
-        ctx.font = "600 16px Sora, sans-serif";
+        ctx.font = "600 16px Outfit, sans-serif";
         ctx.fillText(`P${i}`, x + 12, 58);
 
         queues[i].forEach((g, qi) => {
@@ -196,13 +196,13 @@
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = "#5b9dff";
-        ctx.font = "700 13px Sora, sans-serif";
+        ctx.font = "700 13px Outfit, sans-serif";
         ctx.fillText(`M${i}`, x + 14, y + 23);
         if (m.g) drawG(x + 42, y - 18, m.g, 1.15);
       }
 
       ctx.fillStyle = "#8b9bb8";
-      ctx.font = "12px Sora, sans-serif";
+      ctx.font = "12px Outfit, sans-serif";
       ctx.fillText("work steal when a P queue empties", 40, h - 18);
     }
 

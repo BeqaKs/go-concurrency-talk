@@ -1,9 +1,25 @@
 @font-face {
-  font-family: "Sora";
+  font-family: "Outfit";
   font-style: normal;
-  font-weight: 400 800;
+  font-weight: 400;
   font-display: swap;
-  src: local("Sora"), local("Segoe UI"), local("Helvetica Neue");
+  src: url("fonts/outfit-latin-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/outfit-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono.woff2") format("woff2");
 }
 
 :root {
@@ -20,8 +36,8 @@
   --amber: #ffc857;
   --code-bg: #0a101a;
   --radius: 18px;
-  --font: "Sora", "Avenir Next", "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", "SF Mono", "Consolas", "Liberation Mono", monospace;
+  --font: "Outfit", "Avenir Next", sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", "Consolas", monospace;
 }
 
 *,
