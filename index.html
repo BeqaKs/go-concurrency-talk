@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Concurrency in Go</title>
+  <title>Concurrency in Go · Programming Paradigms</title>
+  <meta name="description" content="Interactive talk slides on concurrency in Go for Programming Paradigms at Caucasus University." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -19,9 +20,9 @@
           <span class="orbit__dot"></span><span class="orbit__dot"></span>
           <span class="orbit__dot"></span><span class="orbit__dot"></span>
         </div>
-        <p class="eyebrow">Operating Systems</p>
+        <p class="eyebrow">Programming Paradigms</p>
         <h1 class="title-hero">Concurrency<br />in <span class="accent">Go</span></h1>
-        <p class="byline">Beqa Ksovreli &amp; Shako Kupatadze · Operating Systems · Caucasus University</p>
+        <p class="byline">Beqa Ksovreli &amp; Shako Kupatadze · Programming Paradigms · Caucasus University</p>
         <p class="lecturer"><span class="lecturer__label">Lecturer</span> George Meshveliani</p>
       </div>
     </section>
@@ -349,8 +350,8 @@ results := <span class="fn">make</span>(<span class="kw">chan</span> <span class
           <span class="accent">share memory by communicating.</span>
         </blockquote>
         <ul class="close-points">
-          <li>Channels encode the handshake OS locks leave implicit</li>
-          <li>Goroutines scale past raw threads without drowning the kernel</li>
+          <li>Channels make CSP-style handshakes explicit — unlike shared-memory locks</li>
+          <li>Goroutines give message-passing concurrency without full thread cost</li>
           <li>Same ideas as monitors &amp; message passing — with a small syntax</li>
         </ul>
         <h2 class="thanks">Thanks / Questions?</h2>

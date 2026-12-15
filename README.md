@@ -1,6 +1,6 @@
 # Concurrency in Go
 
-Single-page interactive talk slides for a 5–7 minute Operating Systems presentation
+Single-page interactive talk slides for a 5–7 minute Programming Paradigms presentation
 (Caucasus University). Offline-friendly static HTML/CSS/JS — no build step, no CDN.
 
 ## Run
